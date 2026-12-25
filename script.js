@@ -1,3 +1,5 @@
+import buildAssetManifest from "virtual:asset-manifest";
+
 document.addEventListener("DOMContentLoaded", () => {
     let watchfaceData = []; 
     let categoriesData = [];
@@ -95,13 +97,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     let itemsHTML = "";
+    const baseUrl = import.meta.env.BASE_URL;
+    const versionQuery = buildAssetManifest?.version ? `?v=${buildAssetManifest.version}` : "";
+    let imageHashes = { ...(buildAssetManifest?.images || {}) };
 
-    // --- FETCH BOTH JSON FILES ---
+    function resolveImageSrc(rawImage) {
+        if (!rawImage) return "";
+        if (/^(https?:)?\/\//.test(rawImage)) return rawImage;
+
+        const [cleanPath, existingQuery] = rawImage.split("?");
+        const normalizedKey = cleanPath
+            .replace(/^\/+/, "")
+            .replace(/^images\//, "");
+
+        const srcPath = rawImage.startsWith("/")
+            ? cleanPath
+            : `${baseUrl}images/${normalizedKey}`;
+
+        const hash = imageHashes[normalizedKey];
+        if (!hash) {
+            return existingQuery ? `${srcPath}?${existingQuery}` : srcPath;
+        }
+
+        const query = existingQuery ? `${existingQuery}&v=${hash}` : `v=${hash}`;
+        return `${srcPath}?${query}`;
+    }
+
+    // --- FETCH JSON FILES & LIVE ASSET HASHES ---
     Promise.all([
-        fetch('./watches.json').then(res => res.json()),
-        fetch('./watchfaces.json').then(res => res.json())
+        fetch(`${baseUrl}watches.json${versionQuery}`, { cache: "no-cache" }).then(res => res.json()),
+        fetch(`${baseUrl}watchfaces.json${versionQuery}`, { cache: "no-cache" }).then(res => res.json()),
+        fetch(`${baseUrl}asset-hashes.json${versionQuery}`, { cache: "no-cache" })
+            .then(res => (res.ok ? res.json() : null))
+            .catch(() => null)
     ])
-    .then(([categories, watchfaces]) => {
+    .then(([categories, watchfaces, liveManifest]) => {
+        if (liveManifest?.images) {
+            imageHashes = { ...imageHashes, ...liveManifest.images };
+        }
         categoriesData = Array.isArray(categories) ? categories : [];
         // Pass the raw data through the randomizer before saving it
         watchfaceData = randomizeWatchfaces(watchfaces); 
@@ -128,9 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const buttonClass = wf.isFree ? 'premium-btn free' : 'premium-btn';
             const features = Array.isArray(wf.features) ? wf.features : [];
             const rawImage = wf.image || "";
-            const imageSrc = /^(https?:)?\/\//.test(rawImage) || rawImage.startsWith("/")
-                ? rawImage
-                : `${import.meta.env.BASE_URL}images/${rawImage}`;
+            const imageSrc = resolveImageSrc(rawImage);
             
             const watchModel = categoriesData.find(cat => cat.id === wf.category)?.name || wf.category || "";
 
