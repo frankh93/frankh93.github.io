@@ -36,35 +36,65 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Groups watchfaces by model, shuffles them, then alternates them
+    // Groups watchfaces by model, shuffles them, then spaces categories evenly
+    // across the full list (even when models have different watchface counts)
     function randomizeWatchfaces(data) {
-        const groups = {};
-        
-        // Group all watchfaces by their category (watch model)
+        if (!Array.isArray(data) || data.length === 0) return [];
+
+        const groupsMap = {};
         data.forEach(wf => {
-            if (!groups[wf.category]) groups[wf.category] = [];
-            groups[wf.category].push(wf);
+            const key = wf.category || "default";
+            if (!groupsMap[key]) groupsMap[key] = [];
+            groupsMap[key].push(wf);
         });
 
-        // Shuffle the items inside each individual category
-        Object.values(groups).forEach(group => shuffleArray(group));
+        // Shuffle items inside each category, and shuffle category order itself
+        const buckets = Object.keys(groupsMap).map(category => {
+            const items = [...groupsMap[category]];
+            shuffleArray(items);
+            return {
+                category,
+                items,
+                weight: items.length,
+                currentWeight: 0
+            };
+        });
+        shuffleArray(buckets);
 
+        // Smooth weighted round-robin keeps unequal category sizes evenly spaced
+        const total = data.length;
         const randomizedData = [];
-        let itemsRemaining = true;
-        
-        // Pull one item from each category in a loop until all are empty
-        while (itemsRemaining) {
-            itemsRemaining = false;
-            for (const category in groups) {
-                if (groups[category].length > 0) {
-                    randomizedData.push(groups[category].pop());
-                    itemsRemaining = true;
+        let lastCategory = null;
+
+        for (let i = 0; i < total; i++) {
+            let best = null;
+
+            for (const bucket of buckets) {
+                bucket.currentWeight += bucket.weight;
+                if (bucket.items.length === 0) continue;
+
+                if (
+                    !best ||
+                    bucket.currentWeight > best.currentWeight ||
+                    (bucket.currentWeight === best.currentWeight &&
+                        bucket.category !== lastCategory &&
+                        best.category === lastCategory)
+                ) {
+                    best = bucket;
                 }
             }
+
+            if (!best) break;
+
+            best.currentWeight -= total;
+            lastCategory = best.category;
+            randomizedData.push(best.items.pop());
         }
-        
+
         return randomizedData;
     }
+
+    let itemsHTML = "";
 
     // --- FETCH BOTH JSON FILES ---
     Promise.all([
@@ -72,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
         fetch('./watchfaces.json').then(res => res.json())
     ])
     .then(([categories, watchfaces]) => {
-        categoriesData = categories;
+        categoriesData = Array.isArray(categories) ? categories : [];
         // Pass the raw data through the randomizer before saving it
         watchfaceData = randomizeWatchfaces(watchfaces); 
         renderApp();      
@@ -81,22 +111,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- CORE LOGIC ---
     function renderApp() {
-        const itemsHTML = watchfaceData.map(wf => {
-            const buttonLink = wf.isFree ? wf.amazfacesLink : wf.premiumLink;
+        const carouselContainer = gridContainer?.closest(".carousel-container");
+
+        if (!watchfaceData.length) {
+            if (animationId) cancelAnimationFrame(animationId);
+            gridContainer.innerHTML = "";
+            if (carouselContainer) carouselContainer.style.display = "none";
+            return;
+        }
+
+        if (carouselContainer) carouselContainer.style.display = "";
+
+        itemsHTML = watchfaceData.map((wf, index) => {
+            const buttonLink = (wf.isFree ? wf.amazfacesLink : wf.premiumLink) || wf.premiumLink || wf.amazfacesLink || "#";
             const buttonText = wf.isFree ? '<i class="fa-solid fa-download"></i> Download' : '<i class="fa-solid fa-cart-shopping"></i> Get Premium Version';
             const buttonClass = wf.isFree ? 'premium-btn free' : 'premium-btn';
+            const features = Array.isArray(wf.features) ? wf.features : [];
+            const rawImage = wf.image || "";
+            const imageSrc = /^(https?:)?\/\//.test(rawImage) || rawImage.startsWith("/")
+                ? rawImage
+                : `${import.meta.env.BASE_URL}images/${rawImage}`;
             
-            const watchModel = categoriesData.find(cat => cat.id === wf.category)?.name || wf.category;
+            const watchModel = categoriesData.find(cat => cat.id === wf.category)?.name || wf.category || "";
 
             return `
-            <div class="wf-card" data-category="${wf.category}">
+            <div class="wf-card" data-category="${wf.category || ""}" data-card-index="${index}">
                 <div class="card-image loading">
-                    <img src="${import.meta.env.BASE_URL}images/${wf.image}" alt="${wf.title}" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('loading')">
+                    <img src="${imageSrc}" alt="${wf.title || "Watchface"}" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('loading')" onerror="this.parentElement.classList.remove('loading')">
                     
                     <div class="wf-drawer">
                         <h4><b><u>Features</u></b></h4>
                         <ul>
-                            ${wf.features.map(feature => `<li>${feature}</li>`).join('')}
+                            ${features.map(feature => `<li>${feature}</li>`).join('')}
                         </ul>
                         <a href="${buttonLink}" target="_blank" class="${buttonClass}">
                             ${buttonText}
@@ -105,7 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
                 
                 <div class="card-content clickable-area">
-                    <h3>${wf.title}</h3>
+                    <h3>${wf.title || ""}</h3>
                     <div class="compatibility">
                         <span>${watchModel}</span>
                     </div>
@@ -114,26 +160,75 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
         }).join('');
 
-        // Inject 6 groups to create a massive invisible buffer
-        gridContainer.innerHTML = `
-            <div class="marquee-group">${itemsHTML}</div>
-            <div class="marquee-group">${itemsHTML}</div>
-            <div class="marquee-group">${itemsHTML}</div>
-        `;
+        // Estimate initial clone count so even 1 watchface fills wide screens cleanly
+        const minCardSlotWidth = 285;
+        const estimatedGroupWidth = Math.max(minCardSlotWidth, watchfaceData.length * minCardSlotWidth);
+        const initialGroupCount = Math.max(3, Math.ceil(window.innerWidth / estimatedGroupWidth) + 2);
 
-        setTimeout(() => {
+        gridContainer.innerHTML = Array.from(
+            { length: initialGroupCount },
+            () => `<div class="marquee-group">${itemsHTML}</div>`
+        ).join('');
+
+        requestAnimationFrame(() => {
             updateDimensions();
             currentX = -groupWidth;
             targetX = currentX;
+            gridContainer.style.transform = `translateX(${currentX}px)`;
             startMarquee();
-        }, 150);
+        });
     }
 
     function updateDimensions() {
         const group = gridContainer.querySelector('.marquee-group');
-        if (group) groupWidth = group.offsetWidth;
+        if (!group) return;
+
+        const prevGroupWidth = groupWidth;
+        const measuredWidth = group.offsetWidth;
+        if (measuredWidth <= 0) return;
+
+        groupWidth = measuredWidth;
+
+        // Keep relative scroll position steady if card widths change across breakpoints
+        if (prevGroupWidth > 0 && prevGroupWidth !== groupWidth) {
+            const ratio = groupWidth / prevGroupWidth;
+            currentX *= ratio;
+            targetX *= ratio;
+        }
+
+        // Dynamically append more cloned groups if the viewport outgrows the current buffer
+        const requiredGroups = Math.max(3, Math.ceil(window.innerWidth / groupWidth) + 2);
+        const currentGroups = gridContainer.querySelectorAll('.marquee-group').length;
+        if (currentGroups < requiredGroups && itemsHTML) {
+            const extraGroupsHTML = Array.from(
+                { length: requiredGroups - currentGroups },
+                () => `<div class="marquee-group">${itemsHTML}</div>`
+            ).join('');
+            gridContainer.insertAdjacentHTML('beforeend', extraGroupsHTML);
+        }
     }
     window.addEventListener('resize', updateDimensions);
+
+    function shiftOpenDrawer(groupDelta) {
+        const openDrawer = gridContainer.querySelector('.wf-drawer.open');
+        if (!openDrawer) return;
+
+        const card = openDrawer.closest('.wf-card');
+        const group = openDrawer.closest('.marquee-group');
+        if (!card || !group) return;
+
+        const groups = Array.from(gridContainer.querySelectorAll('.marquee-group'));
+        const groupIndex = groups.indexOf(group);
+        const targetGroup = groups[groupIndex + groupDelta];
+        if (!targetGroup) return;
+
+        const cardIndex = card.dataset.cardIndex;
+        const replacementDrawer = targetGroup.querySelector(`.wf-card[data-card-index="${cardIndex}"] .wf-drawer`);
+        if (replacementDrawer) {
+            openDrawer.classList.remove('open');
+            replacementDrawer.classList.add('open');
+        }
+    }
 
     // --- JS DELTA-TIME ANIMATION ENGINE ---
     function startMarquee() {
@@ -157,12 +252,15 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (groupWidth > 0) {
-                if (currentX <= -(groupWidth * 2)) {
+                while (currentX <= -(groupWidth * 2)) {
                     currentX += groupWidth;
                     targetX += groupWidth;
-                } else if (currentX >= 0) {
+                    shiftOpenDrawer(-1);
+                }
+                while (currentX >= 0) {
                     currentX -= groupWidth;
                     targetX -= groupWidth;
+                    shiftOpenDrawer(1);
                 }
             }
 

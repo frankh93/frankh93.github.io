@@ -248,7 +248,7 @@ header {
     text-align: center; 
 }
 
-.card-content h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; } 
+.card-content h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; } 
 
 .compatibility {
     display: flex;
@@ -260,9 +260,9 @@ header {
 
 .compatibility span {
     background-color: #1d1d22;
-    font-size: 0.8rem; 
-    padding: 4px 8px;
-    border-radius: 8px;
+    font-size: 0.72rem; 
+    padding: 3px 8px;
+    border-radius: 6px;
     color: #ddd;
 }
 

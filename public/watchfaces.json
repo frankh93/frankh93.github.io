@@ -42,8 +42,8 @@
         "title": "Fluxen",
         "category": "amazfit-bip6",
         "image": "watchface_4.gif",
-        "amazfacesLink": "https://buymeacoffee.com/frankh93/extras",
-        "premiumLink": "",
+        "amazfacesLink": "",
+        "premiumLink": "https://buymeacoffee.com/frankh93/extras",
         "isFree": false,
         "features": [
             "Minimal",
