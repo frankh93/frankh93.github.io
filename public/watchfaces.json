@@ -26,11 +26,11 @@
         ]
     },
     {
-        "title": "Zenith",
+        "title": "Zenith Core",
         "category": "amazfit-bip6",
         "image": "watchface_3.gif",
         "amazfacesLink": "",
-        "premiumLink": "https://buymeacoffee.com/frankh93/extras",
+        "premiumLink": "https://buymeacoffee.com/frankh93/e/502560",
         "isFree": false,
         "features": [
             "Modern apple-ish style",
@@ -91,11 +91,11 @@
         ]
     },
     {
-        "title": "Zenith Max",
-        "category": "amazfit-activemax",
+        "title": "Zenith Alt",
+        "category": "amazfit-bip6",
         "image": "watchface_8.gif",
         "amazfacesLink": "",
-        "premiumLink": "https://buymeacoffee.com/frankh93/extras",
+        "premiumLink": "https://buymeacoffee.com/frankh93/e/502561",
         "isFree": false,
         "features": [
             "Simple modern design",
