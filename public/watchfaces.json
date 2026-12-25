@@ -39,6 +39,19 @@
         ]
     },
     {
+        "title": "Zenith Alt",
+        "category": "amazfit-bip6",
+        "image": "watchface_8.gif",
+        "amazfacesLink": "",
+        "premiumLink": "https://buymeacoffee.com/frankh93/e/502561",
+        "isFree": false,
+        "features": [
+            "Simple modern design",
+            "Well-looking AOD",
+            "Useful info on display"
+        ]
+    },
+    {
         "title": "Fluxen",
         "category": "amazfit-bip6",
         "image": "watchface_4.gif",
@@ -84,19 +97,6 @@
         "amazfacesLink": "https://amazfitwatchfaces.com/active/view/2804",
         "premiumLink": "",
         "isFree": true,
-        "features": [
-            "Simple modern design",
-            "Well-looking AOD",
-            "Useful info on display"
-        ]
-    },
-    {
-        "title": "Zenith Alt",
-        "category": "amazfit-bip6",
-        "image": "watchface_8.gif",
-        "amazfacesLink": "",
-        "premiumLink": "https://buymeacoffee.com/frankh93/e/502561",
-        "isFree": false,
         "features": [
             "Simple modern design",
             "Well-looking AOD",
