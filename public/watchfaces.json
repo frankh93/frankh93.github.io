@@ -93,7 +93,7 @@
     {
         "title": "Counting",
         "category": "amazfit-activemax",
-        "image": "watchface_7.gif",
+        "image": "FZ3-PREVIEW-COUNTING-ACTIVEMAX.gif",
         "amazfacesLink": "https://amazfitwatchfaces.com/active/view/2804",
         "premiumLink": "",
         "isFree": true,
@@ -106,7 +106,7 @@
     {
         "title": "ChronoSport",
         "category": "amazfit-bipmax",
-        "image": "watchface_9.gif",
+        "image": "CHRONOSPORT-FZ3-PREVIEW.gif",
         "amazfacesLink": "https://amazfitwatchfaces.com/bip/view/45288",
         "premiumLink": "",
         "isFree": true,
@@ -130,11 +130,11 @@
         ]
     },
     {
-        "title": "Concentric",
+        "title": "Concentric Core",
         "category": "amazfit-bipmax",
-        "image": "watchface_11.gif",
+        "image": "FZ3-PREVIEW-CONCENTRIC-CORE-BIPMAX.gif",
         "amazfacesLink": "",
-        "premiumLink": "https://buymeacoffee.com/frankh93/extras",
+        "premiumLink": "https://buymeacoffee.com/frankh93/e/557629",
         "isFree": false,
         "features": [
             "Simple modern design",
