@@ -56,7 +56,7 @@
         "category": "amazfit-bip6",
         "image": "FZ3-PREVIEW-FLUXEN-CORE-BIP6.gif",
         "amazfacesLink": "",
-        "premiumLink": "https://buymeacoffee.com/frankh93/extras",
+        "premiumLink": "https://buymeacoffee.com/frankh93/e/532357",
         "isFree": false,
         "features": [
             "Minimal",
@@ -67,7 +67,7 @@
     {
         "title": "ChronoSport Max",
         "category": "amazfit-activemax",
-        "image": "watchface_5.gif",
+        "image": "CHRONOSPORT-MAX-FZ3-PREVIEW.gif",
         "amazfacesLink": "https://amazfitwatchfaces.com/active/view/2400",
         "premiumLink": "",
         "isFree": true,
@@ -80,7 +80,7 @@
     {
         "title": "Dotted Clock",
         "category": "amazfit-activemax",
-        "image": "watchface_6.gif",
+        "image": "FZ3-DOTTEDCLOCKROUND-ACTIVEMAX-PREVIEW.gif",
         "amazfacesLink": "https://amazfitwatchfaces.com/active/view/2687",
         "premiumLink": "",
         "isFree": true,
@@ -143,16 +143,29 @@
         ]
     },
     {
-        "title": "Zenith",
+        "title": "Zenith Core",
         "category": "amazfit-bipmax",
-        "image": "watchface_12.gif",
+        "image": "FZ3-PREVIEW-ZENITH-CORE-BIPMAX.gif",
         "amazfacesLink": "",
-        "premiumLink": "https://buymeacoffee.com/frankh93/extras",
+        "premiumLink": "https://buymeacoffee.com/frankh93/e/565894",
         "isFree": false,
         "features": [
             "Simple modern design",
             "Well-looking AOD",
             "Useful info on display"
+        ]
+    },
+    {
+        "title": "Zenith Alt",
+        "category": "amazfit-bipmax",
+        "image": "FZ3-PREVIEW-ZENITH-ALTERNATIVE-BIPMAX.gif",
+        "amazfacesLink": "",
+        "premiumLink": "https://buymeacoffee.com/frankh93/e/565895",
+        "isFree": false,
+        "features": [
+            "Many colors to choose",
+            "Liquid glass look",
+            "Editable shortcuts"
         ]
     }
 ]
