@@ -2,7 +2,7 @@
     {
         "title": "Dotted Clock",
         "category": "amazfit-bip6",
-        "image": "watchface_1.gif",
+        "image": "DOTTED-CLOCK-FZ3-PREVIEW.gif",
         "amazfacesLink": "https://amazfitwatchfaces.com/bip/view/43990",
         "premiumLink": "",
         "isFree": true,
@@ -15,7 +15,7 @@
     {
         "title": "Ultra Bip 6",
         "category": "amazfit-bip6",
-        "image": "watchface_2.gif",
+        "image": "FZ3-PREVIEW-ULTRA-BIP-6-BIP6.gif",
         "amazfacesLink": "https://amazfitwatchfaces.com/bip/view/44251",
         "premiumLink": "",
         "isFree": true,
@@ -28,7 +28,7 @@
     {
         "title": "Zenith Core",
         "category": "amazfit-bip6",
-        "image": "watchface_3.gif",
+        "image": "FZ3-PREVIEW-ZENITH-CORE-BIP6.gif",
         "amazfacesLink": "",
         "premiumLink": "https://buymeacoffee.com/frankh93/e/502560",
         "isFree": false,
@@ -41,7 +41,7 @@
     {
         "title": "Zenith Alt",
         "category": "amazfit-bip6",
-        "image": "watchface_8.gif",
+        "image": "FZ3-PREVIEW-ZENITH-ALTERNATIVE-BIP6.gif",
         "amazfacesLink": "",
         "premiumLink": "https://buymeacoffee.com/frankh93/e/502561",
         "isFree": false,
@@ -54,7 +54,7 @@
     {
         "title": "Fluxen",
         "category": "amazfit-bip6",
-        "image": "watchface_4.gif",
+        "image": "FZ3-PREVIEW-FLUXEN-CORE-BIP6.gif",
         "amazfacesLink": "",
         "premiumLink": "https://buymeacoffee.com/frankh93/extras",
         "isFree": false,
