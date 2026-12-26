@@ -167,5 +167,31 @@
             "Liquid glass look",
             "Editable shortcuts"
         ]
+    },
+    {
+        "title": "Duoxen",
+        "category": "amazfit-bip6",
+        "image": "FZ3-PREVIEW-DUOXEN-BIP6.gif",
+        "amazfacesLink": "https://amazfitwatchfaces.com/bip/view/46245",
+        "premiumLink": "",
+        "isFree": true,
+        "features": [
+            "Many combintations",
+            "Smooth animation",
+            "Multilingual"
+        ]
+    },
+    {
+        "title": "Duoxen",
+        "category": "amazfit-activemax",
+        "image": "FZ3-PREVIEW-DUOXEN-ACTIVEMAX.gif",
+        "amazfacesLink": "https://amazfitwatchfaces.com/active/view/3554",
+        "premiumLink": "",
+        "isFree": true,
+        "features": [
+            "Many combintations",
+            "Smooth animation",
+            "Multilingual"
+        ]
     }
 ]
