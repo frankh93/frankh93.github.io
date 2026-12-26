@@ -1,22 +1,86 @@
 import buildAssetManifest from "virtual:asset-manifest";
 
 document.addEventListener("DOMContentLoaded", () => {
-    let watchfaceData = []; 
+    let allWatchfaces = [];
+    let watchfaceData = [];
     let categoriesData = [];
+    let activeFilter = "all";
 
+    const siteHeader = document.getElementById("site-header");
     const gridContainer = document.getElementById("watchface-grid");
+    const filterContainer = document.getElementById("model-filters");
     const backToTopBtn = document.getElementById("back-to-top");
+    const floatingBackToTopBtn = document.getElementById("floating-back-to-top");
+    const menuToggle = document.getElementById("menu-toggle");
+    const mobileMenu = document.getElementById("mobile-menu");
 
-    // --- PRO SCROLL TO TOP ---
-    if (backToTopBtn) {
-        backToTopBtn.addEventListener("click", (e) => {
-            e.preventDefault(); 
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
+    // --- HEADER & FLOATING TOP BUTTON SCROLL STATE ---
+    function updateHeaderState() {
+        if (siteHeader) {
+            siteHeader.classList.toggle("scrolled", window.scrollY > 16);
+        }
+        if (floatingBackToTopBtn) {
+            floatingBackToTopBtn.classList.toggle("visible", window.scrollY > 280);
+        }
+    }
+    updateHeaderState();
+    window.addEventListener("scroll", updateHeaderState, { passive: true });
+
+    // --- MOBILE HAMBURGER MENU ---
+    function setMobileMenuOpen(isOpen) {
+        if (!menuToggle || !mobileMenu) return;
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        mobileMenu.classList.toggle("open", isOpen);
+        mobileMenu.hidden = !isOpen;
+    }
+
+    if (menuToggle && mobileMenu) {
+        menuToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isCurrentlyOpen = menuToggle.getAttribute("aria-expanded") === "true";
+            setMobileMenuOpen(!isCurrentlyOpen);
+        });
+
+        mobileMenu.addEventListener("click", (e) => {
+            if (e.target.closest("a")) {
+                setMobileMenuOpen(false);
+            }
+        });
+
+        document.addEventListener("click", (e) => {
+            if (
+                menuToggle.getAttribute("aria-expanded") === "true" &&
+                !e.target.closest("#site-header")
+            ) {
+                setMobileMenuOpen(false);
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+                setMobileMenuOpen(false);
+            }
+        });
+
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 768 && menuToggle.getAttribute("aria-expanded") === "true") {
+                setMobileMenuOpen(false);
+            }
         });
     }
+
+    // --- SCROLL TO TOP ---
+    function scrollToTop(e) {
+        if (e) e.preventDefault();
+        setMobileMenuOpen(false);
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    if (backToTopBtn) backToTopBtn.addEventListener("click", scrollToTop);
+    if (floatingBackToTopBtn) floatingBackToTopBtn.addEventListener("click", scrollToTop);
 
     // --- ANIMATION ENGINE VARIABLES ---
     let currentX = 0;
@@ -25,12 +89,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let isCentering = false;
     let groupWidth = 0;
     let animationId;
-    let lastTime = 0; 
-    
-    const marqueeSpeed = 180; 
+    let lastTime = 0;
+
+    const marqueeSpeed = 155;
 
     // --- SHUFFLE & SORT LOGIC ---
-    // Standard Fisher-Yates shuffle for arrays
     function shuffleArray(array) {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -50,7 +113,6 @@ document.addEventListener("DOMContentLoaded", () => {
             groupsMap[key].push(wf);
         });
 
-        // Shuffle items inside each category, and shuffle category order itself
         const buckets = Object.keys(groupsMap).map(category => {
             const items = [...groupsMap[category]];
             shuffleArray(items);
@@ -63,7 +125,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         shuffleArray(buckets);
 
-        // Smooth weighted round-robin keeps unequal category sizes evenly spaced
         const total = data.length;
         const randomizedData = [];
         let lastCategory = null;
@@ -96,6 +157,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return randomizedData;
     }
 
+    function getWatchShape(categoryId) {
+        return categoryId === "amazfit-activemax" ? "round" : "square";
+    }
+
     let itemsHTML = "";
     const baseUrl = import.meta.env.BASE_URL;
     const versionQuery = buildAssetManifest?.version ? `?v=${buildAssetManifest.version}` : "";
@@ -123,6 +188,58 @@ document.addEventListener("DOMContentLoaded", () => {
         return `${srcPath}?${query}`;
     }
 
+    // --- FILTER PILLS ---
+    function renderFilters() {
+        if (!filterContainer || !categoriesData.length) return;
+
+        const categoryButtons = categoriesData
+            .map(cat => `
+                <button type="button" class="filter-pill" data-filter="${cat.id}" role="tab" aria-selected="false">
+                    ${cat.name}
+                </button>
+            `)
+            .join("");
+
+        filterContainer.innerHTML = `
+            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
+                All Models
+            </button>
+            ${categoryButtons}
+        `;
+
+        filterContainer.addEventListener("click", (e) => {
+            const btn = e.target.closest(".filter-pill");
+            if (!btn) return;
+
+            const nextFilter = btn.dataset.filter || "all";
+            if (nextFilter === activeFilter) return;
+
+            activeFilter = nextFilter;
+
+            filterContainer.querySelectorAll(".filter-pill").forEach(pill => {
+                const isSelected = pill === btn;
+                pill.classList.toggle("active", isSelected);
+                pill.setAttribute("aria-selected", String(isSelected));
+            });
+
+            applyFilterAndRender();
+        });
+    }
+
+    function applyFilterAndRender() {
+        isPaused = false;
+        isCentering = false;
+        groupWidth = 0;
+
+        if (activeFilter === "all") {
+            watchfaceData = [...allWatchfaces];
+        } else {
+            watchfaceData = allWatchfaces.filter(wf => wf.category === activeFilter);
+        }
+
+        renderApp();
+    }
+
     // --- FETCH JSON FILES & LIVE ASSET HASHES ---
     Promise.all([
         fetch(`${baseUrl}watches.json${versionQuery}`, { cache: "no-cache" }).then(res => res.json()),
@@ -136,9 +253,9 @@ document.addEventListener("DOMContentLoaded", () => {
             imageHashes = { ...imageHashes, ...liveManifest.images };
         }
         categoriesData = Array.isArray(categories) ? categories : [];
-        // Pass the raw data through the randomizer before saving it
-        watchfaceData = randomizeWatchfaces(watchfaces); 
-        renderApp();      
+        allWatchfaces = randomizeWatchfaces(watchfaces);
+        renderFilters();
+        applyFilterAndRender();
     })
     .catch(error => console.error('Error loading data:', error));
 
@@ -157,34 +274,44 @@ document.addEventListener("DOMContentLoaded", () => {
 
         itemsHTML = watchfaceData.map((wf, index) => {
             const buttonLink = (wf.isFree ? wf.amazfacesLink : wf.premiumLink) || wf.premiumLink || wf.amazfacesLink || "#";
-            const buttonText = wf.isFree ? '<i class="fa-solid fa-download"></i> Download' : '<i class="fa-solid fa-cart-shopping"></i> Get Premium Version';
+            const buttonLabel = wf.isFree ? "Download Free" : "Get Premium";
+            const buttonText = wf.isFree
+                ? '<i class="fa-solid fa-download"></i>'
+                : '<i class="fa-solid fa-cart-shopping"></i>';
             const buttonClass = wf.isFree ? 'premium-btn free' : 'premium-btn';
+            const tierClass = wf.isFree ? 'tier-tag free' : 'tier-tag premium';
+            const tierLabel = wf.isFree ? 'Free' : 'Premium';
+            const shape = getWatchShape(wf.category);
             const features = Array.isArray(wf.features) ? wf.features : [];
             const rawImage = wf.image || "";
             const imageSrc = resolveImageSrc(rawImage);
-            
+
             const watchModel = categoriesData.find(cat => cat.id === wf.category)?.name || wf.category || "";
 
             return `
-            <div class="wf-card" data-category="${wf.category || ""}" data-card-index="${index}">
-                <div class="card-image loading">
-                    <img src="${imageSrc}" alt="${wf.title || "Watchface"}" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('loading')" onerror="this.parentElement.classList.remove('loading')">
-                    
-                    <div class="wf-drawer">
-                        <h4><b><u>Features</u></b></h4>
-                        <ul>
-                            ${features.map(feature => `<li>${feature}</li>`).join('')}
-                        </ul>
-                        <a href="${buttonLink}" target="_blank" class="${buttonClass}">
-                            ${buttonText}
-                        </a>
+            <div class="wf-card" data-category="${wf.category || ""}" data-shape="${shape}" data-card-index="${index}">
+                <div class="watch-stage">
+                    <div class="watch-frame">
+                        <div class="card-image loading">
+                            <img src="${imageSrc}" alt="${wf.title || "Watchface"}" loading="lazy" decoding="async" onload="this.parentElement.classList.remove('loading')" onerror="this.parentElement.classList.remove('loading')">
+                            
+                            <div class="wf-drawer">
+                                <ul>
+                                    ${features.map(feature => `<li>${feature}</li>`).join('')}
+                                </ul>
+                                <a href="${buttonLink}" target="_blank" rel="noopener noreferrer" class="${buttonClass}" aria-label="${buttonLabel}" title="${buttonLabel}">
+                                    ${buttonText}
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 
                 <div class="card-content clickable-area">
                     <h3>${wf.title || ""}</h3>
-                    <div class="compatibility">
-                        <span>${watchModel}</span>
+                    <div class="card-meta">
+                        <span class="model-tag">${watchModel}</span>
+                        <span class="${tierClass}">${tierLabel}</span>
                     </div>
                 </div>
             </div>
@@ -192,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }).join('');
 
         // Estimate initial clone count so even 1 watchface fills wide screens cleanly
-        const minCardSlotWidth = 285;
+        const minCardSlotWidth = 260;
         const estimatedGroupWidth = Math.max(minCardSlotWidth, watchfaceData.length * minCardSlotWidth);
         const initialGroupCount = Math.max(3, Math.ceil(window.innerWidth / estimatedGroupWidth) + 2);
 
@@ -264,12 +391,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // --- JS DELTA-TIME ANIMATION ENGINE ---
     function startMarquee() {
         if (animationId) cancelAnimationFrame(animationId);
-        lastTime = performance.now(); 
+        lastTime = performance.now();
 
         function loop(currentTime) {
             const dt = currentTime - lastTime;
             lastTime = currentTime;
-            const safeDt = Math.min(dt, 50); 
+            const safeDt = Math.min(dt, 50);
 
             if (!isPaused && !isCentering) {
                 currentX -= (marqueeSpeed * safeDt) / 1000;
@@ -305,18 +432,20 @@ document.addEventListener("DOMContentLoaded", () => {
     gridContainer.addEventListener("click", (e) => {
         const clickedOverlay = e.target.closest(".wf-drawer");
         const clickedLink = e.target.closest("a");
-        
+
         if (clickedOverlay && !clickedLink) {
             clickedOverlay.classList.remove("open");
             checkDrawerState();
             return;
         }
 
+        if (clickedLink) return;
+
         const currentCard = e.target.closest(".wf-card");
-        if (!currentCard) return; 
+        if (!currentCard) return;
 
         const currentDrawer = currentCard.querySelector(".wf-drawer");
-        
+
         const allOpenDrawers = gridContainer.querySelectorAll(".wf-drawer.open");
         allOpenDrawers.forEach(drawer => {
             if (drawer !== currentDrawer) {
@@ -328,7 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const isOpen = currentDrawer.classList.toggle("open");
             if (isOpen) {
                 isPaused = true;
-                
+
                 if (window.innerWidth <= 768) {
                     const rect = currentCard.getBoundingClientRect();
                     const cardCenter = rect.left + (rect.width / 2);
@@ -375,7 +504,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function checkDrawerState() {
         const openDrawer = gridContainer.querySelector(".wf-drawer.open");
-        
+
         if (openDrawer) {
             isPaused = true;
         } else {

@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FZ3 Watchfaces</title>
+    <meta name="description" content="Watchface Developer & Designer based in Mexico. Crafting minimalist and feature-rich digital watchfaces for Amazfit Bip 6, Active Max, and Bip Max.">
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -25,75 +26,163 @@
         </symbol>
     </svg>
 
-    <header>
+    <header id="site-header">
         <div class="nav-container">
-            <a href="#" class="logo" id="back-to-top">
-                <img src="logo.svg" alt="Frankh Logo" class="logo-icon">
+            <a href="#" class="logo" id="back-to-top" aria-label="FZ3 Watchfaces Home">
+                <img src="logo.svg" alt="FZ3 Logo" class="logo-icon">
+                <span class="logo-text">Watchfaces</span>
             </a>
+
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="#catalog">Watchfaces</a>
+                <a href="#models">Discover</a>
+                <a href="#support">Support</a>
+            </nav>
+
+            <button
+                type="button"
+                class="menu-toggle"
+                id="menu-toggle"
+                aria-label="Toggle navigation menu"
+                aria-expanded="false"
+                aria-controls="mobile-menu"
+            >
+                <span class="menu-bar"></span>
+                <span class="menu-bar"></span>
+            </button>
         </div>
+
+        <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile Navigation" hidden>
+            <a href="#catalog">Watchfaces</a>
+            <a href="#models">Discover</a>
+            <a href="#support">Support</a>
+        </nav>
     </header>
 
-    <section class="hero">
-        <h1>Amazfit Watchfaces Designer</h1>
-        <p class="hero-description">
-            <span class="hero-greeting">Hello there, I'm Frank!</span>
-            <br><br>
-            Watchface Developer & Designer based in Mexico. I craft digital faces for your wrist—ranging from ultra-minimalist, sleek aesthetics to feature-heavy, fully customizable interfaces. Driven by clean design, functionality, and the art of pixel-perfect customization.
-        </p>
-        
-        <div class="social-links">
-            <a href="https://t.me/frankh93" target="_blank"><i class="fa-brands fa-telegram"></i> Direct Message</a>
-            <a href="https://t.me/FZ3WatchfacesCommunity" target="_blank"><i class="fa-brands fa-telegram"></i> My Community</a>
-            <a href="https://amazfitwatchfaces.com/ucp/852658" target="_blank"><i class="fa-solid fa-circle-user"></i> Amazfaces Profile</a>
-            <a href="https://reddit.com/u/fran93h" target="_blank"><i class="fa-brands fa-reddit"></i> Reddit</a>
-        </div>
-    </section>
+    <main>
+        <section class="hero">
+            <h1>Amazfit Watchfaces <span class="text-gradient">Designer</span></h1>
 
-    <section id="catalog" class="catalog-section">
-        <div class="carousel-container">
-            <div class="watchface-grid" id="watchface-grid">
-                <!-- Infinite marquee groups will be generated here by script.js -->
+            <div class="hero-intro">
+                <p class="hero-greeting">Hello there, I'm Frank!</p>
+                <div class="hero-role-chip">
+                    <span class="chip-dot" aria-hidden="true"></span>
+                    <span>México</span>
+                </div>
             </div>
-        </div>
 
-        <div class="catalog-more">
-            <h2>Discover More Watchfaces</h2>
-            <div class="catalog-buttons">
-                <a href="https://amazfitwatchfaces.com/search/bip/authorID/852658?compatible=Bip_6" target="_blank" class="btn catalog-btn">
-                    <svg class="icon-watch" fill="currentColor"><use href="#icon-watch-square"></use></svg> Amazfit Bip 6
+            <p class="hero-bio">
+                I craft digital faces for your wrist—ranging from ultra-minimalist, sleek aesthetics to feature-heavy, fully customizable interfaces. Driven by clean design, functionality, and the art of pixel-perfect customization.
+            </p>
+            
+            <div class="social-links">
+                <a href="https://t.me/frankh93" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <i class="fa-brands fa-telegram"></i>
+                    <span>Direct Message</span>
                 </a>
-                
-                <a href="https://amazfitwatchfaces.com/search/active/authorID/852658?compatible=Active_Max" target="_blank" class="btn catalog-btn">
-                    <svg class="icon-watch" fill="currentColor"><use href="#icon-watch-rounded"></use></svg> Amazfit Active Max
+                <a href="https://t.me/FZ3WatchfacesCommunity" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <i class="fa-brands fa-telegram"></i>
+                    <span>My Community</span>
                 </a>
-                
-                <a href="https://amazfitwatchfaces.com/search/bip/authorID/852658?compatible=Bip_Max" target="_blank" class="btn catalog-btn">
-                    <svg class="icon-watch" fill="currentColor"><use href="#icon-watch-square"></use></svg> Amazfit Bip Max
+                <a href="https://amazfitwatchfaces.com/ucp/852658" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>Amazfaces Profile</span>
+                </a>
+                <a href="https://reddit.com/u/fran93h" target="_blank" rel="noopener noreferrer" class="social-link">
+                    <i class="fa-brands fa-reddit"></i>
+                    <span>Reddit</span>
                 </a>
             </div>
-        </div>
-    </section>
+        </section>
+
+        <section id="catalog" class="catalog-section">
+            <div class="showcase-toolbar">
+                <div class="filter-pills" id="model-filters" role="tablist" aria-label="Filter watchfaces by model">
+                    <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All Models</button>
+                    <!-- Model filter buttons populated dynamically from watches.json -->
+                </div>
+            </div>
+
+            <div class="carousel-container">
+                <div class="watchface-grid" id="watchface-grid">
+                    <!-- Infinite marquee groups will be generated here by script.js -->
+                </div>
+            </div>
+
+            <div id="models" class="catalog-more">
+                <div class="section-heading">
+                    <h2>Discover More Watchfaces</h2>
+                    <p class="section-subtitle">Browse the complete catalog on AmazfitWatchfaces by watch model.</p>
+                </div>
+
+                <div class="catalog-buttons">
+                    <a href="https://amazfitwatchfaces.com/search/bip/authorID/852658?compatible=Bip_6" target="_blank" rel="noopener noreferrer" class="model-card">
+                        <span class="model-card-icon">
+                            <svg class="icon-watch" fill="currentColor"><use href="#icon-watch-square"></use></svg>
+                        </span>
+                        <span class="model-card-title">Amazfit Bip 6</span>
+                        <i class="fa-solid fa-arrow-right model-card-arrow"></i>
+                    </a>
+                    
+                    <a href="https://amazfitwatchfaces.com/search/active/authorID/852658?compatible=Active_Max" target="_blank" rel="noopener noreferrer" class="model-card">
+                        <span class="model-card-icon">
+                            <svg class="icon-watch" fill="currentColor"><use href="#icon-watch-rounded"></use></svg>
+                        </span>
+                        <span class="model-card-title">Amazfit Active Max</span>
+                        <i class="fa-solid fa-arrow-right model-card-arrow"></i>
+                    </a>
+                    
+                    <a href="https://amazfitwatchfaces.com/search/bip/authorID/852658?compatible=Bip_Max" target="_blank" rel="noopener noreferrer" class="model-card">
+                        <span class="model-card-icon">
+                            <svg class="icon-watch" fill="currentColor"><use href="#icon-watch-square"></use></svg>
+                        </span>
+                        <span class="model-card-title">Amazfit Bip Max</span>
+                        <i class="fa-solid fa-arrow-right model-card-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <footer>
-        <div class="chat-prompt-container">
-            <h3 class="chat-prompt-title">Did you buy a watchface?</h3>
-            <p class="chat-prompt-text">Feel free to message me using the live chat to get the installation instructions</p>
-            <a href="https://tawk.to/chat/6a8731d138ef89343f3adad8/1k0go8bpo?layout=modern" target="_blank" class="btn primary"><i class="fa-solid fa-comment-dots"></i> Live Chat</a>
-        </div>
+        <div class="footer-inner">
+            <div class="footer-columns">
+                <div id="support" class="footer-block chat-prompt-container">
+                    <h3 class="chat-prompt-title">Did you buy a watchface?</h3>
+                    <p class="chat-prompt-text">Feel free to message me using the live chat to get the installation instructions.</p>
+                    <div class="footer-actions">
+                        <a href="https://tawk.to/chat/6a8731d138ef89343f3adad8/1k0go8bpo?layout=modern" target="_blank" rel="noopener noreferrer" class="btn primary">
+                            <i class="fa-solid fa-comment-dots"></i>
+                            <span>Live Chat</span>
+                        </a>
+                    </div>
+                </div>
 
-        <hr class="footer-divider">
+                <div id="donate" class="footer-block donation-container">
+                    <h3 class="donation-title">Want to make a donation?</h3>
+                    <p class="donation-text">First things first... <strong>Thank you!</strong> You can do it using any of these options.</p>
+                    <div class="donation-links">
+                        <a href="https://buymeacoffee.com/frankh93" target="_blank" rel="noopener noreferrer" class="btn bmac">
+                            <i class="fa-solid fa-coffee"></i>
+                            <span>Buy Me a Coffee</span>
+                        </a>
+                        <a href="https://www.paypal.me/frankh1993" target="_blank" rel="noopener noreferrer" class="btn paypal">
+                            <i class="fa-brands fa-paypal"></i>
+                            <span>PayPal</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
 
-        <div class="donation-container">
-            <h3 class="donation-title">Want to make a donation?</h3>
-            <p class="donation-text">First things first... <b>Thank you!</b> You can do it using any of these options</p>
-
-            <div class="donation-links">
-                <a href="https://buymeacoffee.com/frankh93" target="_blank" class="btn bmac"><i class="fa-solid fa-coffee"></i> Buy Me a Coffee</a>
-                <a href="https://www.paypal.me/frankh1993" target="_blank" class="btn paypal"><i class="fa-brands fa-paypal"></i> PayPal</a>
+            <div class="footer-bottom">
+                <p class="copyright">&copy; 2026 Frankh. All rights reserved.</p>
             </div>
         </div>
-        <p class="copyright">&copy; 2026 Frankh. All rights reserved.</p>
     </footer>
+
+    <button type="button" class="floating-top-btn" id="floating-back-to-top" aria-label="Back to top" title="Back to top">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
 
     <script type="module" src="./script.js"></script>
 </body>
