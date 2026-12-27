@@ -101,8 +101,134 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Groups watchfaces by model, shuffles them, then spaces categories evenly
-    // across the full list (even when models have different watchface counts)
+    function normalizeTitle(title) {
+        return (title || "").trim().toLowerCase();
+    }
+
+    function getTitleFamily(title) {
+        const normalized = normalizeTitle(title);
+        if (!normalized) return "";
+        return normalized.split(/[\s-]+/)[0];
+    }
+
+    function circularDistance(indexA, indexB, total) {
+        const diff = Math.abs(indexA - indexB);
+        return Math.min(diff, total - diff);
+    }
+
+    function getPairConflictScore(a, b, checkCategory) {
+        let score = 0;
+        const titleA = normalizeTitle(a.title);
+        const titleB = normalizeTitle(b.title);
+        if (titleA && titleA === titleB) {
+            score += 100;
+        }
+
+        const familyA = getTitleFamily(a.title);
+        const familyB = getTitleFamily(b.title);
+        if (familyA && familyA === familyB) {
+            score += 10;
+        }
+
+        if (checkCategory && a.category && a.category === b.category) {
+            score += 5;
+        }
+
+        return score;
+    }
+
+    function getTotalCircularConflictScore(list, checkCategory) {
+        const n = list.length;
+        if (n <= 1) return 0;
+
+        let totalScore = 0;
+        for (let i = 0; i < n; i++) {
+            totalScore += getPairConflictScore(list[i], list[(i + 1) % n], checkCategory);
+        }
+        return totalScore;
+    }
+
+    // Repairs any remaining adjacent conflicts (including the marquee wrap-around seam):
+    // same watchface title, same watchface family (e.g. Zenith Core / Zenith Alt),
+    // and same watch model (when multiple models are present).
+    function resolveCircularConflicts(list) {
+        const n = list.length;
+        if (n <= 2) return list;
+
+        const distinctCategories = new Set(list.map(wf => wf.category || "default"));
+        const checkCategory = distinctCategories.size > 1;
+
+        let currentScore = getTotalCircularConflictScore(list, checkCategory);
+        if (currentScore === 0) return list;
+
+        const maxPasses = n * 4;
+        for (let pass = 0; pass < maxPasses && currentScore > 0; pass++) {
+            // Find the worst conflicting adjacent pair (including wrap-around)
+            let worstIndex = -1;
+            let worstPairScore = 0;
+
+            for (let i = 0; i < n; i++) {
+                const pairScore = getPairConflictScore(list[i], list[(i + 1) % n], checkCategory);
+                if (pairScore > worstPairScore) {
+                    worstPairScore = pairScore;
+                    worstIndex = i;
+                }
+            }
+
+            if (worstIndex === -1) break;
+
+            const targets = [worstIndex, (worstIndex + 1) % n];
+            let improved = false;
+
+            for (const targetIndex of targets) {
+                const candidateIndices = [];
+                for (let j = 0; j < n; j++) {
+                    if (j !== targetIndex) candidateIndices.push(j);
+                }
+                shuffleArray(candidateIndices);
+
+                let bestSwapIndex = -1;
+                let bestScore = currentScore;
+
+                for (const j of candidateIndices) {
+                    [list[targetIndex], list[j]] = [list[j], list[targetIndex]];
+                    const candidateScore = getTotalCircularConflictScore(list, checkCategory);
+                    [list[targetIndex], list[j]] = [list[j], list[targetIndex]];
+
+                    if (candidateScore < bestScore) {
+                        bestScore = candidateScore;
+                        bestSwapIndex = j;
+                        if (bestScore === 0) break;
+                    }
+                }
+
+                if (bestSwapIndex !== -1) {
+                    [list[targetIndex], list[bestSwapIndex]] = [list[bestSwapIndex], list[targetIndex]];
+                    currentScore = bestScore;
+                    improved = true;
+                    break;
+                }
+            }
+
+            if (!improved) break;
+        }
+
+        return list;
+    }
+
+    function getMinCircularDistance(index, seenIndices, total) {
+        if (!seenIndices || seenIndices.length === 0) return Infinity;
+        let minDistance = Infinity;
+        for (const pos of seenIndices) {
+            const dist = circularDistance(index, pos, total);
+            if (dist < minDistance) minDistance = dist;
+        }
+        return minDistance;
+    }
+
+    // Groups watchfaces by model, shuffles them, spaces categories evenly across the list
+    // (including the wrap-around seam), and spreads identical/related watchface titles
+    // as far apart as possible.
     function randomizeWatchfaces(data) {
         if (!Array.isArray(data) || data.length === 0) return [];
 
@@ -127,34 +253,101 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const total = data.length;
         const randomizedData = [];
+        const titlePositions = new Map();
+        const familyPositions = new Map();
+        let firstCategory = null;
         let lastCategory = null;
 
         for (let i = 0; i < total; i++) {
+            const remainingSlots = total - i;
             let best = null;
 
             for (const bucket of buckets) {
                 bucket.currentWeight += bucket.weight;
-                if (bucket.items.length === 0) continue;
+            }
 
-                if (
-                    !best ||
-                    bucket.currentWeight > best.currentWeight ||
-                    (bucket.currentWeight === best.currentWeight &&
-                        bucket.category !== lastCategory &&
-                        best.category === lastCategory)
-                ) {
-                    best = bucket;
+            const availableBuckets = buckets.filter(b => b.items.length > 0);
+            if (availableBuckets.length === 0) break;
+
+            // If we're on the second-to-last slot and the first category has 1 item left,
+            // place it now (if not adjacent to itself) so it won't wrap around onto index 0.
+            if (remainingSlots === 2 && firstCategory && firstCategory !== lastCategory) {
+                const firstBucket = availableBuckets.find(
+                    b => b.category === firstCategory && b.items.length === 1
+                );
+                if (firstBucket && availableBuckets.length > 1) {
+                    best = firstBucket;
                 }
             }
 
-            if (!best) break;
+            if (!best) {
+                let candidates = availableBuckets.filter(b => b.category !== lastCategory);
+                if (candidates.length === 0) candidates = availableBuckets;
+
+                if (remainingSlots === 1 && firstCategory) {
+                    const nonWrapCandidates = candidates.filter(b => b.category !== firstCategory);
+                    if (nonWrapCandidates.length > 0) candidates = nonWrapCandidates;
+                }
+
+                for (const bucket of candidates) {
+                    if (!best || bucket.currentWeight > best.currentWeight) {
+                        best = bucket;
+                    }
+                }
+            }
+
+            // Pick the item from the chosen category that maximizes circular distance
+            // from any already-placed watchface with the same title or title family.
+            let bestItemIndex = 0;
+            let bestTitleDist = -1;
+            let bestFamilyDist = -1;
+
+            for (let idx = 0; idx < best.items.length; idx++) {
+                const candidate = best.items[idx];
+                const titleKey = normalizeTitle(candidate.title);
+                const familyKey = getTitleFamily(candidate.title);
+
+                const titleDist = getMinCircularDistance(i, titleKey ? titlePositions.get(titleKey) : null, total);
+                const familyDist = getMinCircularDistance(i, familyKey ? familyPositions.get(familyKey) : null, total);
+
+                const isBetter =
+                    (titleDist > 1 && bestTitleDist <= 1) ||
+                    ((titleDist > 1) === (bestTitleDist > 1) && familyDist > 1 && bestFamilyDist <= 1) ||
+                    ((titleDist > 1) === (bestTitleDist > 1) &&
+                        (familyDist > 1) === (bestFamilyDist > 1) &&
+                        (Math.min(titleDist, familyDist) > Math.min(bestTitleDist, bestFamilyDist) ||
+                            (Math.min(titleDist, familyDist) === Math.min(bestTitleDist, bestFamilyDist) &&
+                                (titleDist > bestTitleDist ||
+                                    (titleDist === bestTitleDist && familyDist > bestFamilyDist)))));
+
+                if (isBetter) {
+                    bestTitleDist = titleDist;
+                    bestFamilyDist = familyDist;
+                    bestItemIndex = idx;
+                    if (titleDist === Infinity && familyDist === Infinity) break;
+                }
+            }
+
+            const [chosen] = best.items.splice(bestItemIndex, 1);
+            const chosenTitle = normalizeTitle(chosen.title);
+            const chosenFamily = getTitleFamily(chosen.title);
+
+            if (chosenTitle) {
+                if (!titlePositions.has(chosenTitle)) titlePositions.set(chosenTitle, []);
+                titlePositions.get(chosenTitle).push(i);
+            }
+            if (chosenFamily) {
+                if (!familyPositions.has(chosenFamily)) familyPositions.set(chosenFamily, []);
+                familyPositions.get(chosenFamily).push(i);
+            }
 
             best.currentWeight -= total;
+            if (firstCategory === null) firstCategory = best.category;
             lastCategory = best.category;
-            randomizedData.push(best.items.pop());
+            randomizedData.push(chosen);
         }
 
-        return randomizedData;
+        return resolveCircularConflicts(randomizedData);
     }
 
     function getWatchShape(categoryId) {
@@ -234,7 +427,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (activeFilter === "all") {
             watchfaceData = [...allWatchfaces];
         } else {
-            watchfaceData = allWatchfaces.filter(wf => wf.category === activeFilter);
+            watchfaceData = resolveCircularConflicts(
+                allWatchfaces.filter(wf => wf.category === activeFilter)
+            );
         }
 
         renderApp();
