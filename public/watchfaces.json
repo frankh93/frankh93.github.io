@@ -65,6 +65,19 @@
         ]
     },
     {
+        "title": "Fluxen",
+        "category": "amazfit-activemax",
+        "image": "FZ3-PREVIEW-FLUXEN-CORE-ACTIVEMAX.gif",
+        "amazfacesLink": "",
+        "premiumLink": "https://buymeacoffee.com/frankh93/e/585690",
+        "isFree": false,
+        "features": [
+            "Minimal",
+            "Many color styles",
+            "Dynamic AOD"
+        ]
+    },
+    {
         "title": "ChronoSport Max",
         "category": "amazfit-activemax",
         "image": "CHRONOSPORT-MAX-FZ3-PREVIEW.gif",
